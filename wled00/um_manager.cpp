@@ -1,4 +1,5 @@
 #include "wled.h"
+#include <cassert> // for assert()
 /*
  * Registration and management utility for v2 usermods
  */

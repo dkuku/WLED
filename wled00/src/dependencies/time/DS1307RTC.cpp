@@ -23,14 +23,19 @@
  */
 
 
+#include "wled_platform.h"
 #if defined (__AVR_ATtiny84__) || defined(__AVR_ATtiny85__) || (__AVR_ATtiny2313__)
 #include <TinyWireM.h>
 #define Wire TinyWireM
-#else
+#elif defined(WLED_HAS_WIRE)
 #include <Wire.h>
+#else
+// no Wire (I2C) library on this platform: build without DS1307 RTC support
 #endif
+#include <cstdlib> // for abs()
 #include "DS1307RTC.h"
 
+#if defined(WLED_HAS_WIRE) || defined(__AVR_ATtiny84__) || defined(__AVR_ATtiny85__) || defined(__AVR_ATtiny2313__)
 #define DS1307_CTRL_ID 0x68 
 
 // PUBLIC FUNCTIONS
@@ -208,6 +213,8 @@ uint8_t DS1307RTC::bcd2dec(uint8_t num)
 }
 
 bool DS1307RTC::exists = false;
+
+#endif // Wire available
 
 DS1307RTC RTC = DS1307RTC(); // create an instance for the user
 

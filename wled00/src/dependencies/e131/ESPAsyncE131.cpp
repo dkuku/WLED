@@ -17,6 +17,9 @@
 *
 */
 
+#include "wled_platform.h"
+#ifndef WLED_ARCH_LIBRETINY
+
 #include "ESPAsyncE131.h"
 #include "../network/Network.h"
 #include <string.h>
@@ -139,3 +142,5 @@ void ESPAsyncE131::parsePacket(AsyncUDPPacket _packet) {
     _callback(sbuff, _packet.remoteIP(), protocol, pktLen);
   }
 }
+
+#endif // !WLED_ARCH_LIBRETINY

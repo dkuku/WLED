@@ -62,6 +62,9 @@ TODO List
 #elif defined(ESP8266)
   #include "WLEDpixelBus_ESP8266.h"
   #include "WLEDpixelBus_BitBang.h"
+#elif defined(WLED_ARCH_LIBRETINY)
+  #include "WLEDpixelBus_BekenSPI.h"
+  #include "WLEDpixelBus_BitBang.h"
 #endif
 
 namespace WLEDpixelBus {
@@ -300,6 +303,17 @@ PixelBus* createBus(BusDriver driver, int8_t pin, const BusProperties& propertie
     case BusDriver::BitBang:
       bus = new BitBangBus(pin, timing, ledType);
       break;
+#elif defined(WLED_ARCH_LIBRETINY)
+#if defined(LT_BK7231N) && LT_BK7231N
+    case BusDriver::DMA:
+      bus = new BekenSpiBus(pin, timing, ledType);
+      break;
+#endif
+#if (WLED_MAX_BB_CHANNELS > 0)
+    case BusDriver::BitBang:
+      bus = new BitBangBus(pin, timing, ledType);
+      break;
+#endif
 #endif
 
     default:

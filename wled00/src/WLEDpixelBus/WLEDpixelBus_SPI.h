@@ -8,6 +8,7 @@ written by Damian Schneider @dedehai 2026
 #pragma once
 
 #include "WLEDpixelBus.h"
+#if defined(WLED_HAS_SPI)
 #include <SPI.h>
 
 namespace WLEDpixelBus {
@@ -57,4 +58,5 @@ private:
 };
 
 } // namespace WLEDpixelBus
+#endif // WLED_HAS_SPI
 

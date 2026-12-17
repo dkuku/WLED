@@ -7,7 +7,10 @@
 #define DS1307RTC_h
 
 #include "TimeLib.h"
-#include "Wire.h"
+#include "wled_platform.h"
+#if defined(WLED_HAS_WIRE)
+  #include "Wire.h"
+#endif
 
 // library interface description
 class DS1307RTC
@@ -15,7 +18,11 @@ class DS1307RTC
   // user-accessible "public" interface
   public:
     DS1307RTC() {}
-    static void begin() { Wire.begin(); }
+    static void begin() {
+#if defined(WLED_HAS_WIRE)
+      Wire.begin();
+#endif
+    }
     static time_t get();
     static bool set(time_t t);
     static bool read(tmElements_t &tm);

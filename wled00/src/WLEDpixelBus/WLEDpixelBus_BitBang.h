@@ -19,6 +19,8 @@ written by Damian Schneider @dedehai 2026
 #include <eagle_soc.h>
 #include <esp8266_peri.h>
 #include <ets_sys.h>
+#elif defined(WLED_ARCH_LIBRETINY)
+#include <Arduino.h>
 #endif
 
 // Note: maximum number of parallel BitBang channels WLED_MAX_BB_CHANNELS is defined in const.h
@@ -63,6 +65,12 @@ private:
     #endif
     #if defined(ESP8266)
     uint32_t      invertMask;   // GPIO bitmask of inverted ESP8266 channels
+    #endif
+    #if defined(WLED_ARCH_LIBRETINY)
+    // Beken GPIO config registers are per-pin, so cache the register and the precomputed active/idle values.
+    volatile uint32_t* pinRegs[WLED_MAX_BB_CHANNELS];
+    uint32_t      pinActiveVals[WLED_MAX_BB_CHANNELS];
+    uint32_t      pinIdleVals[WLED_MAX_BB_CHANNELS];
     #endif
     int8_t        pins[WLED_MAX_BB_CHANNELS];
     uint8_t       channelCount;

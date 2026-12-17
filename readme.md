@@ -39,6 +39,7 @@ If you're an AI coding agent, [AGENTS.md](AGENTS.md) is for you - please read it
 
 ### Hardware Support
 - **ESP32** (all variants: original, S2, S3, C3)
+- **Beken BK7231N / LibreTiny** (experimental branch support, e.g. Tuya CBU modules)
 - [**Up to 17 LED outputs**](https://kno.wled.ge/features/multi-strip/) on ESP32 using parallel I2S + RMT
 - [Addressable LED support](https://kno.wled.ge/basics/compatible-led-strips/): WS2812B, WS2811, WS2815, SK6812, WS2805, TM1914, APA102, WS2801, LPD8806, and many more
 - RGBW, [RGB+CCT](https://kno.wled.ge/features/cct/) and white-only strips
@@ -81,6 +82,56 @@ See the [documentation at kno.wled.ge](https://kno.wled.ge)!
 ## 💾 Compatible hardware
 
 See the [compatible hardware list](https://kno.wled.ge/basics/compatible-hardware) on the wiki.
+
+## 🔧 Building & Flashing for Beken BK7231N (LibreTiny)
+
+This branch adds experimental [LibreTiny](https://docs.libretiny.eu/) support for Beken BK7231N boards (such as Tuya **CBU** and generic BK7231N modules).
+
+### Prerequisites
+- [Node.js](https://nodejs.org/) (for building the Web UI headers)
+- [PlatformIO](https://platformio.org/) with the `libretiny` platform
+- `ltchiptool` (installed automatically in PlatformIO's venv at `~/.platformio/penv/.libretiny/bin/ltchiptool`) for initial UART flashing
+
+### 1. Build the Firmware
+
+First build the Web UI (required before compiling firmware):
+
+```bash
+npm ci && npm run build
+```
+
+Configure your board environment in `platformio_override.ini` (gitignored; see `platformio_override.sample.ini` or define an `[env:bk7231n]` target with `platform = libretiny`, `board = generic-bk7231n-qfn32-tuya` or `board = cbu`, and `framework = arduino`), then build:
+
+```bash
+pio run -e bk7231n
+```
+
+This produces `.pio/build/bk7231n/firmware.uf2` (used for both UART flashing and wireless OTA).
+
+### 2. Initial Flash via USB-UART (3.3 V)
+
+> ⚠️ Disconnect mains power before connecting a USB-TTL adapter, and verify the adapter is set to **3.3 V** (never 5 V).
+
+1. Connect **3V3**, **GND**, **TX1 ↔ RX**, and **RX1 ↔ TX** on the BK7231N module.
+2. Back up the original 2 MiB flash first (short **CEN → GND** briefly or power-cycle when prompted):
+   ```bash
+   ltchiptool flash read bk7231n bk7231n_backup.bin -d /dev/ttyUSB0 -b 230400
+   ```
+3. Flash the WLED UF2 image:
+   ```bash
+   ltchiptool flash write -d /dev/ttyUSB0 -b 230400 -t 60 .pio/build/bk7231n/firmware.uf2
+   ```
+4. Power-cycle the device. On first boot, connect to the `WLED-AP` Wi-Fi hotspot (`wled1234`) to configure Wi-Fi.
+
+### 3. Wireless OTA Updates
+
+Once WLED is running on Wi-Fi, you can flash `.pio/build/bk7231n/firmware.uf2` wirelessly via the Web UI (**Config → Security & Updates → Manual OTA Update**) or from the command line:
+
+```bash
+curl -F "update=@.pio/build/bk7231n/firmware.uf2;filename=firmware.uf2" http://<device-ip>/update
+```
+
+> Tip: Avoid having the WLED Web UI open in a browser during HTTP OTA uploads on BK7231N so the upload does not stall.
 
 ## ✌️ Other
 

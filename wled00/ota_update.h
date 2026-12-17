@@ -1,6 +1,7 @@
 //  WLED OTA update interface
 
 #include <Arduino.h>
+#include "wled_platform.h"
 
 #ifdef ESP8266
   #include <Updater.h>
@@ -15,6 +16,8 @@
 #define BUILD_METADATA_SECTION ".rodata_custom_desc"
 #elif defined(ESP8266)
 #define BUILD_METADATA_SECTION ".ver_number"
+#elif defined(WLED_ARCH_LIBRETINY)
+#define BUILD_METADATA_SECTION ".rodata.custom_desc" // Matches *(.rodata.*) in Beken linker scripts
 #endif
 
 

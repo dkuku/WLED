@@ -9,6 +9,7 @@ supports hardware brightness on APA102 for improved color resolution
 
 #include "WLEDpixelBus_SPI.h"
 
+#if defined(WLED_HAS_SPI)
 #if defined(ARDUINO_ARCH_ESP32)
 #include "soc/gpio_reg.h"
 #endif
@@ -275,3 +276,4 @@ bool SpiBus::canShow() const {
 }
 
 } // namespace WLEDpixelBus
+#endif // WLED_HAS_SPI

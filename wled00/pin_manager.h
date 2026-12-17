@@ -3,9 +3,12 @@
 /*
  * Registers pins so there is no attempt for two interfaces to use the same pin
  */
+#include "wled_platform.h"  // for the WLED_ARCH_* macros used below
 
 #ifdef ESP8266
 #define WLED_NUM_PINS (GPIO_PIN_COUNT+1) // somehow they forgot GPIO 16 (0-16==17)
+#elif defined(WLED_ARCH_LIBRETINY)
+#define WLED_NUM_PINS (PINS_GPIO_MAX+1) // LibreTiny: GPIO numbers are not contiguous (BK7231N has 19 usable pins numbered 0-28), so index up to the highest GPIO number
 #else
 #define WLED_NUM_PINS (GPIO_PIN_COUNT)
 #endif

@@ -792,7 +792,11 @@ void handleSettingsSet(AsyncWebServerRequest *request, byte subPage)
   //USERMODS
   case SUBPAGE_UM: {
     if (!requestJSONBufferLock(JSON_LOCK_SETTINGS)) {
+      #ifndef WLED_ARCH_LIBRETINY
       request->deferResponse();
+      #else
+      request->send(503, FPSTR(CONTENT_TYPE_PLAIN), F("Busy"));
+      #endif
       return;
     }
 

@@ -51,6 +51,8 @@ static void fillWLEDVersion(char *buf, size_t len)
     releaseString,
   #if defined(ARDUINO_ARCH_ESP32)
     ESP.getChipModel()
+  #elif defined(WLED_ARCH_LIBRETINY)
+    LT.getChipModel()
   #else
     "ESP8266"
   #endif

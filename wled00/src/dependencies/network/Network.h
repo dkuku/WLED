@@ -1,8 +1,12 @@
-#ifdef ESP8266
+#include "wled_platform.h"
+
+#if defined(WLED_ARCH_ESP8266)
   #include <ESP8266WiFi.h>
-#else // ESP32
+#elif defined(WLED_ARCH_ESP32)
   #include <WiFi.h>
   #include <ETH.h>
+#elif defined(WLED_ARCH_LIBRETINY)
+  #include <WiFi.h>
 #endif
 
 #ifndef Network_h

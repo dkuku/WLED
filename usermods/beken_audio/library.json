@@ -1,0 +1,5 @@
+{
+  "name": "beken_audio",
+  "build": { "libArchive": false },
+  "dependencies": {}
+}

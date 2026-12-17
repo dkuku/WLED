@@ -9,6 +9,7 @@ written by Damian Schneider @dedehai 2026
 
 #include <Arduino.h>
 #include <cstring>
+#include "wled_platform.h"
 
 #if defined(ARDUINO_ARCH_ESP32)
 
@@ -44,8 +45,11 @@ written by Damian Schneider @dedehai 2026
 
 #elif defined(ESP8266)
 // nothing to do here
+#elif defined(WLED_ARCH_LIBRETINY)
+// LibreTiny (Beken BK72xx): GPIO BitBang driver only for now.
+  #define WLEDPB_BITBANG_ONLY
 #else
-#error "WLEDpixelBus only supports ESP32 and ESP8266 platforms"
+#error "WLEDpixelBus only supports ESP32, ESP8266, and LibreTiny platforms"
 #endif
 
 #include "WLEDpixelBus_Timings.h"

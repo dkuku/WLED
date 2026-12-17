@@ -550,7 +550,11 @@ void initServer()
     bool isConfig = false;
 
     if (!requestJSONBufferLock(JSON_LOCK_SERVER)) {
-      request->deferResponse();
+      #ifndef WLED_ARCH_LIBRETINY
+      request->deferResponse(); // not available in the esphome ESPAsyncWebServer fork
+      #else
+      request->send(503, FPSTR(CONTENT_TYPE_PLAIN), F("Busy"));
+      #endif
       return;
     }
 
@@ -658,7 +662,11 @@ void initServer()
     if (request->_tempObject) {
       auto ota_result = getOTAResult(request);
       if (ota_result.first == OTAResultStatus::TryAgain) {
-        request->deferResponse();
+        #ifndef WLED_ARCH_LIBRETINY
+        request->deferResponse(); // not available in the esphome ESPAsyncWebServer fork
+        #else
+        request->send(503, FPSTR(CONTENT_TYPE_PLAIN), F("Busy"));
+        #endif
       } else if (ota_result.first == OTAResultStatus::Ready) {
         if (ota_result.second.length() > 0) {
           serveMessage(request, 500, F("Update failed!"), ota_result.second, 254);

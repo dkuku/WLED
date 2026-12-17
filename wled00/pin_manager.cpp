@@ -1,7 +1,7 @@
 #include "wled.h"
 #include "pin_manager.h"
 
-#ifdef ARDUINO_ARCH_ESP32
+#if !defined(ESP8266)
   #ifdef bitRead
     // Arduino variants assume 32 bit values
     #undef bitRead
@@ -301,6 +301,11 @@ bool PinManager::isPinOk(byte gpio, bool output)
     if (output) return digitalPinCanOutput(gpio);
     else        return true;
   }
+#elif defined(WLED_ARCH_LIBRETINY)
+  // query the board variant's pin table instead of hard-coding pin numbers
+  PinInfo *pin = pinInfo(gpio);
+  if (!pin || !pinSupported(pin, PIN_GPIO)) return false;
+  return true; // LibreTiny pins are bidirectional unless marked otherwise by the variant
 #else
   if (gpio <  6) return true;
   if (gpio < 12) return false; //SPI flash pins
@@ -427,6 +432,10 @@ bool PinManager::isAnalogPin(byte gpio) {
   if ((adc_channel >= SOC_ADC_CHANNEL_NUM(0)) && ((adc_channel - SOC_ADC_CHANNEL_NUM(0)) < SOC_ADC_CHANNEL_NUM(1))) return true; // ADC-2
   #endif 
   #endif
+  #endif
+  #if defined(WLED_ARCH_LIBRETINY)
+  PinInfo *pin = pinInfo(gpio);
+  if (pin && pinSupported(pin, PIN_ADC)) return true;
   #endif
   return false; // not an analog pin if it doesn't have ADC capability, ESP8266 has only one ADC pin (A0) which is handled separately in button.cpp, so return false for all pins here
 }

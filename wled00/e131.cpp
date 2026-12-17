@@ -1,5 +1,9 @@
 #include "wled.h"
 
+#if defined(WLED_ARCH_LIBRETINY)
+// LibreTiny: E1.31/DDP/ArtNet not implemented - empty implementation
+#else
+
 #define MAX_3_CH_LEDS_PER_UNIVERSE 170
 #define MAX_4_CH_LEDS_PER_UNIVERSE 128
 #define MAX_CHANNELS_PER_UNIVERSE 512
@@ -588,3 +592,5 @@ static void sendArtnetPollReply(ArtPollReply *reply, IPAddress ipAddress, uint16
 
   reply->reply_bind_index++;
 }
+
+#endif // WLED_ARCH_LIBRETINY

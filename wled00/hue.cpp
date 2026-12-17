@@ -64,7 +64,7 @@ void sendHuePoll()
   if (hueAuthRequired)
   {
     req += F("POST /api HTTP/1.1\r\nHost: ");
-    req += hueIP.toString();
+    req += IPAddressToString(hueIP);
     req += F("\r\nContent-Length: 25\r\n\r\n{\"devicetype\":\"wled#esp\"}");
   } else
   {
@@ -73,7 +73,7 @@ void sendHuePoll()
     req += F("/lights/");
     req += String(huePollLightId);
     req += F(" HTTP/1.1\r\nHost: ");
-    req += hueIP.toString();
+    req += IPAddressToString(hueIP);
     req += "\r\n\r\n";
   }
   hueClient->add(req.c_str(), req.length());

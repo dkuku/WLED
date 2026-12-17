@@ -10,7 +10,7 @@
 
 #define UDP_SEG_SIZE 36
 #define SEG_OFFSET (41)
-static constexpr size_t WLEDPACKETSIZE = SEG_OFFSET + (min(WS2812FX::getMaxSegments(), unsigned(UDP_MAX_SEGMENTS)) * UDP_SEG_SIZE);  // size of notifier packet - make sure this is known at compile-time
+static constexpr size_t WLEDPACKETSIZE = SEG_OFFSET + ((WS2812FX::getMaxSegments() < unsigned(UDP_MAX_SEGMENTS)) ? WS2812FX::getMaxSegments() : unsigned(UDP_MAX_SEGMENTS)) * UDP_SEG_SIZE;  // size of notifier packet - make sure this is known at compile-time
 static constexpr size_t ESPNOW_MAXSEGS = MAX_NUM_SEGMENTS;  // ESP-NOW is not limited by the 1460 byte UDP payload
 static constexpr size_t ESPNOW_PACKETSIZE = SEG_OFFSET + ESPNOW_MAXSEGS * UDP_SEG_SIZE;
 
@@ -525,12 +525,14 @@ void handleNotifications()
     notify(notificationSentCallMode,true);
   }
 
+#ifndef WLED_ARCH_LIBRETINY
   if (e131NewData && millis() - strip.getLastShow() > 15)
   {
     e131NewData = false;
     if (useMainSegmentOnly) strip.trigger();
     else                    strip.show();
   }
+#endif
 
   //unlock strip when realtime UDP times out
   if (realtimeMode && millis() > realtimeTimeout) exitRealtime();
@@ -812,11 +814,17 @@ void sendSysInfoUDP()
 // buffer - a buffer of at least length*4 bytes long
 // isRGBW - true if the buffer contains 4 components per pixel
 
+#ifndef WLED_ARCH_LIBRETINY
 static       size_t sequenceNumber = 0; // this needs to be shared across all outputs
 static const size_t ART_NET_HEADER_SIZE = 12;
 static const byte   ART_NET_HEADER[] PROGMEM = {0x41,0x72,0x74,0x2d,0x4e,0x65,0x74,0x00,0x00,0x50,0x00,0x0e};
+#endif
 
 uint8_t realtimeBroadcast(uint8_t type, IPAddress client, uint16_t length, const uint8_t *buffer, uint8_t bri, bool isRGBW)  {
+#ifdef WLED_ARCH_LIBRETINY
+  (void)type; (void)client; (void)length; (void)buffer; (void)bri; (void)isRGBW;
+  return 1; // DDP/ArtNet not implemented on LibreTiny
+#else
   if (!(apActive || interfacesInited) || !client[0] || !length) return 1;  // network not initialised or dummy/unset IP address  031522 ajn added check for ap
 
   WiFiUDP ddpUdp;
@@ -947,6 +955,7 @@ uint8_t realtimeBroadcast(uint8_t type, IPAddress client, uint16_t length, const
     } break;
   }
   return 0;
+#endif
 }
 
 #ifndef WLED_DISABLE_ESPNOW
