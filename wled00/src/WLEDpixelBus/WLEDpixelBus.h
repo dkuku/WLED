@@ -46,8 +46,10 @@ written by Damian Schneider @dedehai 2026
 #elif defined(ESP8266)
 // nothing to do here
 #elif defined(WLED_ARCH_LIBRETINY)
-// LibreTiny (Beken BK72xx): GPIO BitBang driver only for now.
+// LibreTiny (Beken BK72xx): BK7231N supports hardware SPI on P16 + BitBang; others BitBang only.
+#if !(defined(LT_BK7231N) && LT_BK7231N)
   #define WLEDPB_BITBANG_ONLY
+#endif
 #else
 #error "WLEDpixelBus only supports ESP32, ESP8266, and LibreTiny platforms"
 #endif
