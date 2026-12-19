@@ -112,13 +112,13 @@ class BekenAudioUsermod : public Usermod {
     void initTables() {
       _sampleRate = 26000000.0f / (2.0f * (_preDiv + 1)) / (16.0f + _sampRate);
       for (int i = 0; i < FFT_SIZE; i++) {
-        float w = 0.5f - 0.5f * cosf(2.0f * PI_F * i / (FFT_SIZE - 1));
+        float w = 0.5f - 0.5f * cos_approx(2.0f * PI_F * i / (FFT_SIZE - 1));
         _window[i] = (int16_t)lroundf(w * 32767.0f);
       }
       for (int k = 0; k < FFT_SIZE / 2; k++) {
         float angle = 2.0f * PI_F * k / FFT_SIZE;
-        _twRe[k] = (int16_t)lroundf(cosf(angle) * 32767.0f);
-        _twIm[k] = (int16_t)lroundf(sinf(angle) * 32767.0f);
+        _twRe[k] = (int16_t)lroundf(cos_approx(angle) * 32767.0f);
+        _twIm[k] = (int16_t)lroundf(sin_approx(angle) * 32767.0f);
       }
       const float nyquist = _sampleRate * 0.5f;
       const float fHighLimit = fminf(5000.0f, nyquist * 0.98f);
