@@ -24,9 +24,11 @@ if env.get("PIOPLATFORM") == "libretiny":
             return node
         path = node.srcnode().get_abspath().replace("\\", "/")
         if any(marker in path for marker in os_targets) and not any(ex in path for ex in os_excludes):
+            cxxflags = [f for f in env["CXXFLAGS"] if f != "-std=gnu++11"] + ["-std=gnu++14"]
             return env.Object(
                 node,
                 CCFLAGS=env["CCFLAGS"] + ["-Os"],
+                CXXFLAGS=cxxflags,
             )
         return node
 

@@ -27,7 +27,7 @@ extern "C" {
   #define BEKEN_AUDIO_SAMP_RATE 35 // ~7966 Hz (128 samples ~= 16 ms window)
 #endif
 #ifndef BEKEN_AUDIO_NOISE_GATE
-  #define BEKEN_AUDIO_NOISE_GATE 3.0f
+  #define BEKEN_AUDIO_NOISE_GATE 6.0f
 #endif
 
 class BekenAudioUsermod : public Usermod {
@@ -73,6 +73,7 @@ class BekenAudioUsermod : public Usermod {
     int32_t _hpPrevOut = 0;
     bool _hpInit = false;
     uint32_t _gateHoldUntilMs = 0;
+    uint8_t _gateConsec = 0;
     uint32_t _lastPeakMs = 0;
     uint32_t _peakUntilMs = 0;
     uint32_t _lastAdcRetryMs = 0;
@@ -266,8 +267,15 @@ class BekenAudioUsermod : public Usermod {
       else _noiseFloor += (rms - _noiseFloor) * 0.0008f;
       const float gateThr = fmaxf(_noiseGate, _noiseFloor * 1.2f + 0.5f);
 
+      // Gate with hysteresis, 3-block (~48 ms) anti-glitch filter (rejects Wi-Fi TX ADC spikes
+      // straddling 2 blocks), and hold time so LEDs do not flicker between beats.
       const uint32_t nowMs = millis();
-      if (rms > gateThr) _gateHoldUntilMs = nowMs + 700u;
+      if (rms > gateThr) {
+        if (_gateConsec < 4) _gateConsec++;
+        if (_gateConsec >= 3) _gateHoldUntilMs = nowMs + 700u;
+      } else {
+        _gateConsec = 0;
+      }
       const bool gateOpen = (int32_t)(_gateHoldUntilMs - nowMs) > 0;
       const float level = gateOpen ? fmaxf(rms - _noiseFloor, 0.0f) : 0.0f;
 
