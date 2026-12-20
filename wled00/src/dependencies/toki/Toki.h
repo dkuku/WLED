@@ -158,9 +158,9 @@ class Toki {
 
     void printTime(const Time& t, Print &dest = Serial) {
       #if defined(WLED_ARCH_LIBRETINY)
-      dest.printf(PSTR("%u,%03u\n"),t.sec,t.ms); // AI: LibreTiny Print has no printf_P
+      dest.printf("%u,%03u\n",t.sec,t.ms); // AI: LibreTiny Print has no printf_P
       #else
-      dest.printf_P(PSTR("%u,%03u\n"),t.sec,t.ms);
+      dest.printf_P("%u,%03u\n",t.sec,t.ms);
       #endif
     }
 };
