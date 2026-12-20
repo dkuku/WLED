@@ -46,8 +46,8 @@ written by Damian Schneider @dedehai 2026
 #elif defined(ESP8266)
 // nothing to do here
 #elif defined(WLED_ARCH_LIBRETINY)
-// LibreTiny (Beken BK72xx): BK7231N supports hardware SPI on P16 + BitBang; others BitBang only.
-#if !(defined(LT_BK7231N) && LT_BK7231N)
+// LibreTiny: targets without a hardware SPI LED driver only support BitBang (if enabled).
+#if !defined(WLED_LT_HAS_HW_SPI_LED)
   #define WLEDPB_BITBANG_ONLY
 #endif
 #else

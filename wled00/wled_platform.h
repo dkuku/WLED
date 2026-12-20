@@ -42,20 +42,47 @@
 #endif
 
 // capability: small plain heap without PSRAM. Memory-related limits in const.h follow the ESP8266 values.
-// LibreTiny (BK72xx: 256 KB RAM) stays on this profile until its free heap has been measured on hardware.
+// LibreTiny targets typically have ~256 KB RAM without PSRAM, so stay on this profile by default.
 #if defined(WLED_ARCH_ESP8266) || defined(WLED_ARCH_LIBRETINY)
   #define WLED_HAS_SMALL_HEAP 1
 #endif
 
-// capability: Arduino core provides Wire (I2C) and SPI libraries. LibreTiny currently ships neither.
+// capability: Arduino core provides Wire (I2C) and SPI libraries.
+// LibreTiny ships no SPI library and only provides Wire on some families (not Beken), so keep both disabled for now.
 #if defined(WLED_ARCH_ESP8266) || defined(WLED_ARCH_ESP32)
   #define WLED_HAS_WIRE 1
   #define WLED_HAS_SPI  1
 #endif
 
+// LibreTiny family/chip capability defaults.
+// Keep individual LT_* family/chip checks here so the rest of WLED tests capability macros.
+#if defined(WLED_ARCH_LIBRETINY)
+  // PWM output via analogWrite(): supported on LibreTiny families that implement it (e.g. Beken, Realtek),
+  // but not yet on Lightning LN882H (which has NUM_ANALOG_OUTPUTS == 0 and no analogWrite() symbol).
+  #if !(defined(LT_LN882H) && LT_LN882H) && !(defined(NUM_ANALOG_OUTPUTS) && (NUM_ANALOG_OUTPUTS == 0))
+    #define WLED_LT_HAS_PWM 1
+  #endif
+  #if defined(LT_BK72XX) && LT_BK72XX
+    // All Beken BK72xx hardware PWM counters run from the 26 MHz XTAL clock
+    #define WLED_LT_PWM_CLOCK_HZ 26000000UL
+  #endif
+  #if (defined(LT_BK7231N) && LT_BK7231N) || (defined(LT_BK7231T) && LT_BK7231T)
+    #define WLED_LT_BEKEN_BK7231 1
+  #endif
+  #if defined(LT_BK7231N) && LT_BK7231N
+    // BK7231N provides a hardware SPI + GDMA one-wire LED driver on P16 (MOSI)
+    #define WLED_LT_HAS_BEKEN_SPI_LED 1
+    #define WLED_LT_HAS_HW_SPI_LED 1
+  #endif
+  #ifndef WLED_LT_PWM_CLOCK_HZ
+    // Conservative fallback for LibreTiny families whose PWM API is microsecond-based or unconfigured (e.g. Realtek)
+    #define WLED_LT_PWM_CLOCK_HZ 1000000UL
+  #endif
+#endif
+
 // capability: WLEDpixelBus has a GPIO bit-bang LED output driver for this target.
-// LibreTiny support is currently limited to Beken BK7231N/BK7231T (hardcoded MMIO register map).
-#if defined(WLED_ARCH_ESP32) || defined(WLED_ARCH_ESP8266) || (defined(WLED_ARCH_LIBRETINY) && ((defined(LT_BK7231N) && LT_BK7231N) || (defined(LT_BK7231T) && LT_BK7231T)))
+// On LibreTiny, the direct-MMIO/timer backend is currently implemented for Beken BK7231N/BK7231T.
+#if defined(WLED_ARCH_ESP32) || defined(WLED_ARCH_ESP8266) || defined(WLED_LT_BEKEN_BK7231)
   #define WLED_HAS_BITBANG_LED 1
 #endif
 

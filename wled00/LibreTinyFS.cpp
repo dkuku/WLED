@@ -166,7 +166,7 @@ bool loadRecord(uint32_t offset, RecordHeader& hdr, char* path, size_t pathSize,
   if (hdr.magic != FS_REC_MAGIC) return false;
   if (hdr.pathLen == 0 || hdr.pathLen > FS_MAX_PATH || hdr.flags > FS_FLAG_TOMBSTONE) return false;
   uint32_t dataStart = offset + sizeof(RecordHeader) + hdr.pathLen;
-  if (dataStart + hdr.dataLen > end) return false;
+  if (dataStart > end || hdr.dataLen > end - dataStart) return false;
   if (path && pathSize > 0) {
     if (!flashRead(offset + sizeof(RecordHeader), path, hdr.pathLen)) return false;
     path[hdr.pathLen] = '\0';

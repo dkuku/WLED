@@ -278,7 +278,7 @@ static bool beginOTA(AsyncWebServerRequest *request, UpdateContext* context)
   // - Pass UPDATE_SIZE_UNKNOWN so uf2ota determines exact length from UF2 blocks
   //   (request->contentLength() includes multipart headers and would cause Update.end() to abort).
   // - Skip WLED raw-binary metadata search; uf2ota validates UF2 magic, chip family ID,
-  //   target partition, block sequence, and the bootloader verifies the RBL CRC.
+  //   target partition, block sequence, and the target bootloader verifies image integrity.
   context->releaseCheckPassed = true;
   size_t updateSize = UPDATE_SIZE_UNKNOWN;
   // AI: end

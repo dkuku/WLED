@@ -66,7 +66,7 @@ private:
     #if defined(ESP8266)
     uint32_t      invertMask;   // GPIO bitmask of inverted ESP8266 channels
     #endif
-    #if defined(WLED_ARCH_LIBRETINY)
+    #if defined(WLED_LT_BEKEN_BK7231)
     // Beken GPIO config registers are per-pin, so cache the register and the precomputed active/idle values.
     volatile uint32_t* pinRegs[WLED_MAX_BB_CHANNELS];
     uint32_t      pinActiveVals[WLED_MAX_BB_CHANNELS];

@@ -8,7 +8,7 @@
 #ifdef ESP8266
 #define WLED_NUM_PINS (GPIO_PIN_COUNT+1) // somehow they forgot GPIO 16 (0-16==17)
 #elif defined(WLED_ARCH_LIBRETINY)
-#define WLED_NUM_PINS (PINS_GPIO_MAX+1) // LibreTiny: GPIO numbers are not contiguous (BK7231N has 19 usable pins numbered 0-28), so index up to the highest GPIO number
+#define WLED_NUM_PINS (PINS_GPIO_MAX+1) // LibreTiny: GPIO numbers may be non-contiguous, so index up to the highest GPIO number
 #else
 #define WLED_NUM_PINS (GPIO_PIN_COUNT)
 #endif
