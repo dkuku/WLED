@@ -26,7 +26,7 @@ public:
   bool start(uint16_t port, const char* domainName, IPAddress resolvedIP);
   void stop();
   void processNextRequest();
-  void setErrorReplyCode(int code) { _errorCode = (uint8_t)code; }
+  void setErrorReplyCode(const DNSReplyCode &replyCode) { _errorCode = (uint8_t)replyCode; }
 
 private:
   WiFiUDP _udp;

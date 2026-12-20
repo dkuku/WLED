@@ -1403,11 +1403,7 @@ void serveJson(AsyncWebServerRequest* request)
   }
 
   if (!requestJSONBufferLock(JSON_LOCK_SERVEJSON)) {
-    #ifndef WLED_ARCH_LIBRETINY
-    request->deferResponse();
-    #else
-    request->send(503, FPSTR(CONTENT_TYPE_PLAIN), F("Busy"));
-    #endif
+    wledDeferResponse(request);
     return;
   }
   // releaseJSONBufferLock() will be called when "response" is destroyed (from AsyncWebServer)

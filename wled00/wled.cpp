@@ -750,11 +750,7 @@ void WLED::initAP(bool resetAP)
     ddp.begin(false, DDP_DEFAULT_PORT);
 #endif
 
-    #ifndef WLED_ARCH_LIBRETINY
     dnsServer.setErrorReplyCode(DNSReplyCode::NoError);
-    #else
-    dnsServer.setErrorReplyCode((int)DNSReplyCode::NoError);
-    #endif
     dnsServer.start(53, "*", WiFi.softAPIP());
   }
   apActive = true;
