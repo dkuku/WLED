@@ -554,7 +554,7 @@ void WLED::setup()
   if (strcmp(multiWiFi[0].clientSSID, DEFAULT_CLIENT_SSID) == 0 && !configBackupExists())
     showWelcomePage = true;
 
-  #if defined(WLED_ARCH_ESP32)
+  #if defined(ARDUINO_ARCH_ESP32)
   WiFi.setScanMethod(WIFI_ALL_CHANNEL_SCAN);
   WiFi.persistent(true); // storing credentials in NVM fixes boot-up pause as connection is much faster, is disabled after first connection
   // ESP32 DNS name must be set before the first connection to the DHCP server; otherwise, the default ESP name (such as "esp32s3-267D0C") will be used.
@@ -1013,7 +1013,7 @@ void WLED::handleConnection()
   if (apActive) {
 #ifdef ESP8266
     stac = wifi_softap_get_station_num();
-#elif defined(WLED_ARCH_ESP32)
+#elif defined(ARDUINO_ARCH_ESP32)
     wifi_sta_list_t stationList;
     esp_wifi_ap_get_sta_list(&stationList);
     stac = stationList.num;

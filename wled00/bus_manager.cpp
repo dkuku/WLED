@@ -832,7 +832,7 @@ void BusPwm::deallocatePins() {
     esp_rom_gpio_connect_out_signal(_pins[i], SIG_GPIO_OUT_IDX, false, false); // clear signal inversion (just in case the IDF does not)
     #endif
   }
-  #if defined(WLED_ARCH_ESP32)
+  #ifdef ARDUINO_ARCH_ESP32
   PinManager::deallocateLedc(_ledcStart, numPins);
   #endif
 }

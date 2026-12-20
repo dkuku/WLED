@@ -474,7 +474,7 @@ void handleOTAData(AsyncWebServerRequest *request, size_t index, uint8_t *data, 
 }
 
 void markOTAvalid() {
-  #if defined(WLED_ARCH_ESP32)
+  #if defined(ARDUINO_ARCH_ESP32)
   const esp_partition_t* running = esp_ota_get_running_partition();
   esp_ota_img_states_t ota_state;
   if (esp_ota_get_state_partition(running, &ota_state) == ESP_OK) {

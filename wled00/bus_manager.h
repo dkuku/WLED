@@ -291,7 +291,7 @@ class BusPwm : public Bus {
     uint8_t _pins[OUTPUT_MAX_PINS];
     uint32_t _color = 0;
     int16_t  _PWMcct = -1;
-    #if defined(WLED_ARCH_ESP32)
+    #ifdef ARDUINO_ARCH_ESP32
     uint8_t _ledcStart;
     #endif
     uint8_t _depth;

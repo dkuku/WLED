@@ -483,7 +483,7 @@ void userConnected();
 void userLoop();
 
 //util.cpp
-#if defined(WLED_ARCH_ESP8266)
+#ifdef ESP8266
 #define HW_RND_REGISTER RANDOM_REG32
 #elif defined(WLED_ARCH_LIBRETINY)
 #define HW_RND_REGISTER (libretinyRand())

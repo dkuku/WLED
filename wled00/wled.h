@@ -78,7 +78,7 @@
 
 #include "wled_platform.h"  // architecture detection and buildenv sanity checks
 
-#if defined(WLED_ARCH_ESP8266)
+#ifdef ESP8266
   #include <ESP8266WiFi.h>
   #ifdef WLED_ENABLE_WPA_ENTERPRISE
     #include "wpa2_enterprise.h"
@@ -90,7 +90,7 @@
   {
   #include <user_interface.h>
   }
-#elif defined(WLED_ARCH_ESP32)
+#elif defined(ARDUINO_ARCH_ESP32)
   #include <HardwareSerial.h>  // ensure we have the correct "Serial" on new MCUs (depends on ARDUINO_USB_MODE and ARDUINO_USB_CDC_ON_BOOT)
   #include <WiFi.h>
   #include <ETH.h>
